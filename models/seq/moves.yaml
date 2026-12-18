@@ -1,0 +1,11 @@
+0: none
+1:  {name: qcf,       hand: "↓→",     game: "236"}
+2:  {name: dp,        hand: "→↓→",    game: "623"}
+3:  {name: qcb,       hand: "↓←",     game: "214"}
+4:  {name: hcf,       hand: "←↓→",    game: "41236"}
+5:  {name: hcb,       hand: "→↓←",    game: "63214"}
+6:  {name: dqcf,      hand: "↓→↓→",   game: "236236"}
+7:  {name: qcf_hcb,   hand: "↓→←",    game: "2363214"}   # 八稚女类
+8:  {name: qcb_hcf,   hand: "↓←→",    game: "2141236"}   # 大蛇薙类
+9:  {name: charge_bf, hand: "[←]→",   game: "[4]6"}      # 按住 ← 至少 0.4 秒，再 →
+10: {name: charge_du, hand: "[↓]↑",   game: "[2]8"}      # 按住 ↓ 至少 0.4 秒，再 ↑

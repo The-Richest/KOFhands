@@ -1,0 +1,119 @@
+# KOF·Hands 本地端配置。所有可调参数都在这里，改完重启 app 生效。
+# 颜色统一写 RGB，代码里再转成 OpenCV 的 BGR。
+
+camera:
+  index: 0
+  backend: dshow        # dshow | any
+  width: 640
+  height: 480
+  fps: 60               # 期望帧率，启动时会打印实际值
+  mjpg: true
+  buffer_size: 1
+  mirror: true          # 镜像后：画面左半边 = 左手
+
+detector: onnx     # onnx | mediapipe
+
+onnx:
+  det_model: models/det/hand_det.onnx
+  imgsz: 320            # 发布版使用 320 输入
+  providers: [cuda, cpu]   # 按顺序尝试，第一个可用的胜出
+  score_thres: 0.25     # 与服务器 onnx_infer_ref.py 的默认阈值一致
+  nms_iou: 0.6          # 只有模型输出是原始格式（需要自己做 NMS）时才用到
+  warmup_runs: 10
+
+mediapipe:
+  model: models/mediapipe/gesture_recognizer.task
+  min_detect_conf: 0.5
+  min_gesture_conf: 0.6
+  # 替身阶段：MediaPipe 没有 three 类别，用关键点规则判断
+  three_by_keypoints: true
+
+hands:
+  midline: 0.5          # 画面中线位置（0~1），左侧最高置信度的手 = 左手
+  smooth_frames: 3      # 类别短时平滑窗口（设 1 关闭）
+  min_score: 0.4        # 低于此置信度沿用上一帧类别
+
+stick:
+  hysteresis_frames: 2  # 新方向要连续成立的帧数
+  low_fps_threshold: 40 # 帧率低于它时改为 1 帧
+  neutral_hold_frames: 3  # 连续这么多帧 N 才回中（换手指容错）
+  classes: [thumb]      # 只有这些左手手势才算方向，其他一律回中（收手时类别乱跳不会带偏摇杆）
+  dir_thres: 0.15       # 最高方向概率低于它就当回中
+  min_score: 0.25       # 检测分数低于它就当回中（和检测阈值一致，不额外加严）
+  hold_s: {U: 0.2}      # 方向要连续保持这么久才生效；收大拇指时向量会短暂朝上（体验优化，不改喂给模型的特征）
+
+buttons:
+  stable_frames: 2      # 手势连续稳定多少帧才算按下
+  idle: fist            # 待机手势（握拳 = 不出招）
+  map:                  # 右手手势 -> KOF 按键
+    thumb: A            # 拇指
+    palm: B             # 张开手掌
+    one: C              # 食指
+    peace: D            # 剪刀手
+
+motion:
+  engine: auto          # onnx | rule | auto（auto：有 motion_seq.onnx 用模型，否则用规则）
+  model: models/seq/motion_seq.onnx
+  moves: models/seq/moves.yaml
+  trigger_config: models/seq/trigger_config.yaml
+  feature_ref: models/seq/feature_ref.py
+  hz: 30
+  window: 48
+  read_window_s: 0.3    # 读最近多少秒内的最大概率
+
+arbiter:
+  cooldown_s: 0.3       # 同一招式触发后的冷却时间
+  prefix_longer_thres: 0.3  # 更长的同前缀招式概率超过它才参与仲裁
+  default_tau: 0.6      # trigger_config.yaml 里没有的招式用这个阈值
+  tau: 0.6              # 覆盖 trigger_config.yaml 里的 0.9；删掉这行就恢复服务器阈值
+
+pad:
+  backend: vgamepad     # vgamepad | dummy（dummy 只打日志，用于没装驱动时调试）
+  frame_hz: 60          # 宏按这个帧率计时
+  frames_per_dir: 2     # 宏里每个方向保持几帧
+  button_frames: 3      # 最后一个方向 + 按键保持几帧
+  button_map:           # KOF 按键 -> 虚拟手柄按钮（模拟器里也要做同样的映射）
+    A: A
+    B: B
+    C: X
+    D: Y
+
+hud:
+  show: true
+  window: "KOF-Hands HUD"
+  topmost: true
+  borderless: false
+  font: C:/Windows/Fonts/msyh.ttc
+  history_seconds: 2.0
+  flash_seconds: 0.12   # 摇杆一变就在右上角闪多久（手机慢动作对齐时间用）
+  hide_moves: [qcf_hcb, qcb_hcf]   # HUD 上不显示的招式（demo 只演示草薙京）
+
+fx:
+  enabled: true
+  particles_per_trigger: 90
+  flash_on_super: true   # 超必杀闪白 + 震动
+  # 招式 -> 粒子颜色（RGB）
+  colors:
+    qcf: [255, 120, 40]
+    dp: [255, 80, 30]
+    qcb: [255, 160, 60]
+    hcf: [255, 140, 50]
+    hcb: [255, 140, 50]
+    dqcf: [255, 100, 30]
+    qcf_hcb: [170, 80, 255]
+    qcb_hcf: [255, 60, 40]
+    charge_bf: [80, 200, 255]
+    charge_du: [80, 200, 255]
+
+# HUD 上显示的招式中文名（本地自用，服务器 moves.yaml 里没有）
+move_names_zh:
+  qcf: "波动"
+  dp: "升龙"
+  qcb: "反摇"
+  hcf: "半圈前"
+  hcb: "半圈后"
+  dqcf: "双波动"
+  qcf_hcb: "八稚女"
+  qcb_hcf: "大蛇薙"
+  charge_bf: "蓄力前"
+  charge_du: "蓄力上"

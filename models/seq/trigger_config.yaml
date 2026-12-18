@@ -1,0 +1,5 @@
+cooldown_frames: 9
+hz: 30
+read_window_frames: 9
+tau: 0.9
+window: 48

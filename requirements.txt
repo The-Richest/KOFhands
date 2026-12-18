@@ -1,0 +1,5 @@
+numpy==2.2.6
+opencv-python==5.1.0.95
+Pillow==12.3.0
+PyYAML==6.0.4
+onnxruntime==1.23.2

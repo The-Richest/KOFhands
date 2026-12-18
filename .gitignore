@@ -1,0 +1,15 @@
+*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/config.yaml
+!/kof_hands/
+!/kof_hands/*.py
+!/models/
+!/models/det/
+!/models/det/hand_det.onnx
+!/models/seq/
+!/models/seq/feature_ref.py
+!/models/seq/moves.yaml
+!/models/seq/trigger_config.yaml
+!/models/seq/motion_seq.onnx
